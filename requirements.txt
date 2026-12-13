@@ -5,7 +5,7 @@ gymnasium==0.28.1
 numpy<2
 setuptools<70
 stable-baselines3==2.2.1
-simglucose
+simglucose==0.2.2   # newer versions conflict with gymnasium 0.28.1; 0.2.8 fails to build
 scipy
 pandas
 matplotlib
