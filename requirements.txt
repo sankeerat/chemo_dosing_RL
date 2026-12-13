@@ -1,0 +1,11 @@
+# Python 3.10 or 3.11 (both tested). Not 3.13. Versions pinned because DTRGym's own setup.py pins conflict
+# (numpy==1.25.*, simglucose==0.2.3) and newer gymnasium/numpy break it.
+tianshou==0.5.0
+gymnasium==0.28.1
+numpy<2
+setuptools<70
+stable-baselines3==2.2.1
+simglucose
+scipy
+pandas
+matplotlib
