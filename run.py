@@ -1,7 +1,9 @@
 """Train and evaluate DQN on AhnChemoEnv from a configuration file.
 
 Usage (from the project folder, with the venv active):
-    python run.py configs/pilot_A_gamma099.json
+    python run.py configs/baseline_s1.json            # runs every seed in the config, one after another
+    python run.py configs/baseline_s1.json --seed 2   # runs only seed 2 (must be listed in the config),
+                                                      # so several seeds can run in parallel terminals
 
 Every setting comes from the config file. Each seed in the config gets its own
 run folder: results/raw/<config name>_seed<seed>_<timestamp>/ containing
@@ -177,14 +179,21 @@ def run_one(cfg, cfg_name, seed):
 
 
 def main():
-    if len(sys.argv) != 2:
-        sys.exit("Usage: python run.py configs/<name>.json")
-    path = sys.argv[1]
+    args = sys.argv[1:]
+    if len(args) not in (1, 3) or (len(args) == 3 and args[1] != "--seed"):
+        sys.exit("Usage: python run.py configs/<name>.json [--seed N]")
+    path = args[0]
     with open(path) as f:
         cfg = json.load(f)
+    seeds = cfg["seeds"]
+    if len(args) == 3:
+        seed = int(args[2])
+        if seed not in seeds:
+            sys.exit(f"Seed {seed} is not listed in {path} (seeds: {seeds})")
+        seeds = [seed]
     torch.set_num_threads(1)  # small network: one thread is faster and more repeatable
     cfg_name = os.path.splitext(os.path.basename(path))[0]
-    for seed in cfg["seeds"]:
+    for seed in seeds:
         run_one(cfg, cfg_name, seed)
 
 

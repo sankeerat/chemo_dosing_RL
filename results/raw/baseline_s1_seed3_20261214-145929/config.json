@@ -1,0 +1,28 @@
+{
+  "description": "Baseline for the reproduction (Stage 2): DQN on AhnChemoEnv setting 1, same settings as pilot C (gamma 0.99, lr 1e-3, batch 128, target update 1000, learning starts 5000, exploration over first 20%, final epsilon 0.005), 1M steps, 5 seeds. Setting 1 is deterministic, so 1 evaluation episode per checkpoint is enough.",
+  "setting": 1,
+  "n_act": 11,
+  "steps": 1000000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "eval_every": 25000,
+  "eval_episodes": 1,
+  "eval_seed_start": 10000,
+  "dqn": {
+    "gamma": 0.99,
+    "learning_rate": 0.001,
+    "batch_size": 128,
+    "target_update_interval": 1000,
+    "learning_starts": 5000,
+    "exploration_fraction": 0.2,
+    "exploration_final_eps": 0.005
+  },
+  "seed": 3,
+  "config_file": "baseline_s1",
+  "run_id": "c347a661"
+}

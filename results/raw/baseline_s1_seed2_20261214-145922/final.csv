@@ -1,0 +1,2 @@
+eval_seed,return,survived,days,total_drug,final_tumour,min_normal_rel
+10000,371.6680804938078,1,150.0,17.20000000000001,6.0394651926016715e-15,0.7828388
