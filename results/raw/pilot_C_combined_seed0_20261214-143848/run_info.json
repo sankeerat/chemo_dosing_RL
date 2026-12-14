@@ -1,0 +1,16 @@
+{
+  "run_id": "6d1255f3",
+  "config_file": "pilot_C_combined",
+  "seed": 0,
+  "started": "20261214-143848",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "cpu_count": 20,
+  "torch": "2.12.1+cpu",
+  "sb3": "2.2.1",
+  "gymnasium": "0.28.1",
+  "numpy": "1.26.4",
+  "train_seconds": 723.5,
+  "train_steps_per_second": 1382.2
+}

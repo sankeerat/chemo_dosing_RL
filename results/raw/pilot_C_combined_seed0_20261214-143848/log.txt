@@ -1,0 +1,47 @@
+Run 6d1255f3 | config pilot_C_combined | seed 0 | results\raw\pilot_C_combined_seed0_20261214-143848
+Best simple policy: fixed dose 0.5 (return 64.9)
+   25000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     35s
+   50000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     77s
+   75000 steps | return   -538.4 | survived 1.00 | drug  35.65 |     92s
+  100000 steps | return   -336.3 | survived 1.00 | drug  22.40 |    107s
+  125000 steps | return    307.4 | survived 1.00 | drug  12.53 |    123s
+  150000 steps | return    350.7 | survived 1.00 | drug  14.32 |    139s
+  175000 steps | return    377.2 | survived 1.00 | drug  16.13 |    155s
+  200000 steps | return    359.2 | survived 1.00 | drug  15.48 |    172s
+  225000 steps | return    360.0 | survived 1.00 | drug  16.15 |    189s
+  250000 steps | return    358.3 | survived 1.00 | drug  15.33 |    205s
+  275000 steps | return    365.9 | survived 1.00 | drug  15.18 |    222s
+  300000 steps | return    366.8 | survived 1.00 | drug  15.20 |    239s
+  325000 steps | return    362.1 | survived 1.00 | drug  15.15 |    256s
+  350000 steps | return    357.3 | survived 1.00 | drug  15.10 |    273s
+  375000 steps | return    372.3 | survived 1.00 | drug  15.50 |    289s
+  400000 steps | return    371.4 | survived 1.00 | drug  15.13 |    306s
+  425000 steps | return    364.8 | survived 1.00 | drug  15.92 |    325s
+  450000 steps | return    375.0 | survived 1.00 | drug  15.25 |    342s
+  475000 steps | return    373.3 | survived 1.00 | drug  15.92 |    359s
+  500000 steps | return    376.0 | survived 1.00 | drug  15.57 |    376s
+  525000 steps | return    362.1 | survived 1.00 | drug  15.45 |    394s
+  550000 steps | return    373.5 | survived 1.00 | drug  14.75 |    412s
+  575000 steps | return    378.8 | survived 1.00 | drug  15.58 |    429s
+  600000 steps | return    367.3 | survived 1.00 | drug  14.98 |    446s
+  625000 steps | return    357.0 | survived 1.00 | drug  14.98 |    464s
+  650000 steps | return    345.8 | survived 1.00 | drug  15.32 |    481s
+  675000 steps | return    321.6 | survived 1.00 | drug  22.87 |    498s
+  700000 steps | return    281.4 | survived 1.00 | drug  35.08 |    517s
+  725000 steps | return    367.2 | survived 1.00 | drug  14.98 |    535s
+  750000 steps | return    370.7 | survived 1.00 | drug  14.85 |    552s
+  775000 steps | return    374.8 | survived 1.00 | drug  15.05 |    569s
+  800000 steps | return    377.4 | survived 1.00 | drug  15.13 |    586s
+  825000 steps | return    380.8 | survived 1.00 | drug  15.40 |    603s
+  850000 steps | return    378.4 | survived 1.00 | drug  15.45 |    620s
+  875000 steps | return    382.4 | survived 1.00 | drug  15.85 |    638s
+  900000 steps | return    374.4 | survived 1.00 | drug  16.15 |    655s
+  925000 steps | return    388.3 | survived 1.00 | drug  16.02 |    672s
+  950000 steps | return    378.2 | survived 1.00 | drug  15.65 |    689s
+  975000 steps | return    385.6 | survived 1.00 | drug  16.37 |    706s
+ 1000000 steps | return    385.4 | survived 1.00 | drug  15.90 |    724s
+
+Final DQN: return 385.8 | survived 1.00 | drug 16.05 | best simple policy return 64.9
+Training: 12.1 min, 1382.2 steps/s
+Saved to results\raw\pilot_C_combined_seed0_20261214-143848
+
