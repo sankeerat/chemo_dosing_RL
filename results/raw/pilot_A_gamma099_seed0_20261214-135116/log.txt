@@ -1,0 +1,27 @@
+Run d79ac614 | config pilot_A_gamma099 | seed 0 | results\raw\pilot_A_gamma099_seed0_20261214-135116
+Best simple policy: fixed dose 0.5 (return 64.9)
+   25000 steps | return    -75.6 | survived 1.00 | drug  45.00 |     24s
+   50000 steps | return    -75.6 | survived 1.00 | drug  45.00 |     38s
+   75000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     72s
+  100000 steps | return   -163.2 | survived 0.00 | drug   0.00 |    106s
+  125000 steps | return   -162.1 | survived 0.00 | drug   0.05 |    140s
+  150000 steps | return   -163.0 | survived 0.00 | drug   0.03 |    173s
+  175000 steps | return   -161.4 | survived 0.00 | drug   0.45 |    208s
+  200000 steps | return   -164.7 | survived 0.00 | drug   0.15 |    242s
+  225000 steps | return   -166.5 | survived 0.00 | drug   0.27 |    276s
+  250000 steps | return   -177.8 | survived 0.00 | drug   1.18 |    310s
+  275000 steps | return   -179.1 | survived 0.00 | drug   1.75 |    345s
+  300000 steps | return   -204.5 | survived 0.00 | drug   3.13 |    379s
+  325000 steps | return   -257.9 | survived 0.00 | drug   6.85 |    413s
+  350000 steps | return   -678.7 | survived 1.00 | drug  40.42 |    449s
+  375000 steps | return   -654.5 | survived 1.00 | drug  39.90 |    490s
+  400000 steps | return   -591.2 | survived 1.00 | drug  37.30 |    530s
+  425000 steps | return   -585.7 | survived 1.00 | drug  36.70 |    568s
+  450000 steps | return   -532.5 | survived 1.00 | drug  36.07 |    605s
+  475000 steps | return   -555.1 | survived 1.00 | drug  35.65 |    639s
+  500000 steps | return   -481.5 | survived 1.00 | drug  33.30 |    675s
+
+Final DQN: return -456.6 | survived 1.00 | drug 32.27 | best simple policy return 64.9
+Training: 11.2 min, 741.0 steps/s
+Saved to results\raw\pilot_A_gamma099_seed0_20261214-135116
+

@@ -1,0 +1,27 @@
+Run e51bdbcd | config pilot_B_tuned | seed 0 | results\raw\pilot_B_tuned_seed0_20261214-140635
+Best simple policy: fixed dose 0.5 (return 64.9)
+   25000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     62s
+   50000 steps | return   -163.2 | survived 0.00 | drug   0.00 |    135s
+   75000 steps | return   -165.0 | survived 0.00 | drug   0.08 |    204s
+  100000 steps | return   -169.2 | survived 0.00 | drug   0.93 |    277s
+  125000 steps | return   -178.9 | survived 0.00 | drug   0.75 |    313s
+  150000 steps | return   -172.7 | survived 0.00 | drug   0.45 |    350s
+  175000 steps | return   -193.1 | survived 0.00 | drug   1.87 |    386s
+  200000 steps | return   -207.5 | survived 0.00 | drug   3.00 |    421s
+  225000 steps | return   -738.0 | survived 1.00 | drug  35.00 |    499s
+  250000 steps | return   -726.7 | survived 1.00 | drug  35.07 |    587s
+  275000 steps | return   -672.3 | survived 1.00 | drug  37.70 |    666s
+  300000 steps | return   -738.5 | survived 1.00 | drug  35.10 |    743s
+  325000 steps | return   -697.3 | survived 1.00 | drug  36.65 |    819s
+  350000 steps | return   -721.9 | survived 1.00 | drug  35.27 |    903s
+  375000 steps | return   -738.6 | survived 1.00 | drug  34.80 |   1288s
+  400000 steps | return   -186.3 | survived 0.00 | drug   2.23 |   1327s
+  425000 steps | return   -185.3 | survived 0.00 | drug   1.90 |   1365s
+  450000 steps | return   -730.0 | survived 1.00 | drug  35.12 |   1403s
+  475000 steps | return   -166.8 | survived 0.00 | drug   0.95 |   1441s
+  500000 steps | return   -728.5 | survived 1.00 | drug  35.33 |   1482s
+
+Final DQN: return -729.3 | survived 1.00 | drug 35.32 | best simple policy return 64.9
+Training: 24.7 min, 337.4 steps/s
+Saved to results\raw\pilot_B_tuned_seed0_20261214-140635
+

@@ -1,0 +1,23 @@
+{
+  "description": "Pilot test B: gamma 0.95 as in DTR-Bench, with values from DTR-Bench's search space (Table VIII): learning rate 1e-3, batch size 256, target update every 1000 steps, final training epsilon 0.005. learning_starts 5000 is not specified by DTR-Bench (SB3 default is 50000). Tests whether pilot 1 failed because of untuned defaults rather than gamma.",
+  "setting": 1,
+  "n_act": 11,
+  "steps": 500000,
+  "seeds": [
+    0
+  ],
+  "eval_every": 25000,
+  "eval_episodes": 5,
+  "eval_seed_start": 10000,
+  "dqn": {
+    "gamma": 0.95,
+    "learning_rate": 0.001,
+    "batch_size": 256,
+    "target_update_interval": 1000,
+    "learning_starts": 5000,
+    "exploration_final_eps": 0.005
+  },
+  "seed": 0,
+  "config_file": "pilot_B_tuned",
+  "run_id": "e51bdbcd"
+}

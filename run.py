@@ -1,0 +1,192 @@
+"""Train and evaluate DQN on AhnChemoEnv from a configuration file.
+
+Usage (from the project folder, with the venv active):
+    python run.py configs/pilot_A_gamma099.json
+
+Every setting comes from the config file. Each seed in the config gets its own
+run folder: results/raw/<config name>_seed<seed>_<timestamp>/ containing
+    config.json      the exact config used (copied), plus the seed
+    run_info.json    run ID, software versions, hardware, wall-clock time
+    learning.csv     greedy-policy evaluation every eval_every steps
+    baselines.csv    fixed-dose and random policies on the same evaluation patients
+    final.csv        final evaluation, one row per evaluation patient
+    log.txt          everything printed during the run
+"""
+import csv
+import json
+import os
+import platform
+import sys
+import time
+import uuid
+from datetime import datetime
+
+import gymnasium as gym
+import numpy as np
+import stable_baselines3
+import torch
+from stable_baselines3 import DQN
+from stable_baselines3.common.callbacks import BaseCallback
+
+import DTRGym  # registers the environments
+
+DT_DAYS = 0.25  # one environment step = 6 hours
+
+
+class Tee:
+    """Print to the screen and to log.txt at the same time."""
+
+    def __init__(self, path):
+        self.file = open(path, "w")
+        self.stdout = sys.stdout
+
+    def write(self, text):
+        self.stdout.write(text)
+        self.file.write(text)
+
+    def flush(self):
+        self.stdout.flush()
+        self.file.flush()
+
+
+def make_env(cfg):
+    return gym.make(f"AhnChemoEnv-discrete-setting{cfg['setting']}", n_act=cfg["n_act"])
+
+
+def run_episode(env, policy, seed, n_act):
+    """One treatment course. `policy(obs) -> action index`. Returns clinical metrics."""
+    obs, info = env.reset(seed=seed)
+    n0 = info["state"]["Normal Cell Population"]
+    total_return, total_drug, min_n_rel, steps = 0.0, 0.0, 1.0, 0
+    terminated = truncated = False
+    while not (terminated or truncated):
+        action = int(policy(obs))
+        obs, reward, terminated, truncated, info = env.step(action)
+        total_return += float(reward)
+        total_drug += (action / (n_act - 1)) * DT_DAYS
+        min_n_rel = min(min_n_rel, info["state"]["Normal Cell Population"] / n0)
+        steps += 1
+    return {
+        "eval_seed": seed,
+        "return": total_return,
+        "survived": int(not terminated),
+        "days": steps * DT_DAYS,
+        "total_drug": total_drug,
+        "final_tumour": float(info["state"]["Tumor Cell Population"]),
+        "min_normal_rel": min_n_rel,
+    }
+
+
+def evaluate(env, policy, seeds, n_act):
+    return [run_episode(env, policy, s, n_act) for s in seeds]
+
+
+def summarise(rows):
+    keys = ["return", "survived", "total_drug", "final_tumour", "min_normal_rel"]
+    return {k: float(np.mean([r[k] for r in rows])) for k in keys}
+
+
+def write_csv(path, rows):
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader()
+        w.writerows(rows)
+
+
+class EvalCallback(BaseCallback):
+    """Evaluate the greedy policy every `every` steps."""
+
+    def __init__(self, env, seeds, every, n_act, rows, start):
+        super().__init__()
+        self.env, self.seeds, self.every, self.n_act = env, seeds, every, n_act
+        self.rows, self.start = rows, start
+
+    def _on_step(self):
+        if self.num_timesteps % self.every == 0:
+            greedy = lambda o: self.model.predict(o, deterministic=True)[0]
+            s = summarise(evaluate(self.env, greedy, self.seeds, self.n_act))
+            s["timesteps"] = self.num_timesteps
+            s["wall_s"] = round(time.time() - self.start, 1)
+            self.rows.append(s)
+            print(f"{self.num_timesteps:>8d} steps | return {s['return']:8.1f} | "
+                  f"survived {s['survived']:.2f} | drug {s['total_drug']:6.2f} | "
+                  f"{s['wall_s']:6.0f}s", flush=True)
+        return True
+
+
+def run_one(cfg, cfg_name, seed):
+    run_id = uuid.uuid4().hex[:8]
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    out = os.path.join("results", "raw", f"{cfg_name}_seed{seed}_{stamp}")
+    os.makedirs(out)
+    sys.stdout = Tee(os.path.join(out, "log.txt"))
+    print(f"Run {run_id} | config {cfg_name} | seed {seed} | {out}")
+
+    with open(os.path.join(out, "config.json"), "w") as f:
+        json.dump({**cfg, "seed": seed, "config_file": cfg_name, "run_id": run_id}, f, indent=2)
+
+    n_act = cfg["n_act"]
+    eval_seeds = list(range(cfg["eval_seed_start"], cfg["eval_seed_start"] + cfg["eval_episodes"]))
+    eval_env = make_env(cfg)
+
+    # Fixed-dose and random baselines on the same evaluation patients
+    rng = np.random.default_rng(seed)
+    baselines = []
+    for a in range(n_act):
+        s = summarise(evaluate(eval_env, lambda o, a=a: a, eval_seeds, n_act))
+        baselines.append({"policy": f"fixed dose {a / (n_act - 1):.1f}", **s})
+    s = summarise(evaluate(eval_env, lambda o: rng.integers(n_act), eval_seeds, n_act))
+    baselines.append({"policy": "random", **s})
+    write_csv(os.path.join(out, "baselines.csv"), baselines)
+    best = max(baselines, key=lambda r: r["return"])
+    print(f"Best simple policy: {best['policy']} (return {best['return']:.1f})")
+
+    # Train
+    start = time.time()
+    rows = []
+    model = DQN("MlpPolicy", make_env(cfg), seed=seed, device="cpu", verbose=0, **cfg["dqn"])
+    model.learn(total_timesteps=cfg["steps"],
+                callback=EvalCallback(eval_env, eval_seeds, cfg["eval_every"], n_act, rows, start))
+    train_time = time.time() - start
+    write_csv(os.path.join(out, "learning.csv"), rows)
+
+    # Final evaluation
+    greedy = lambda o: model.predict(o, deterministic=True)[0]
+    final = evaluate(eval_env, greedy, eval_seeds, n_act)
+    write_csv(os.path.join(out, "final.csv"), final)
+    s = summarise(final)
+
+    run_info = {
+        "run_id": run_id, "config_file": cfg_name, "seed": seed,
+        "started": stamp, "python": platform.python_version(),
+        "platform": platform.platform(), "processor": platform.processor(),
+        "cpu_count": os.cpu_count(), "torch": torch.__version__,
+        "sb3": stable_baselines3.__version__, "gymnasium": gym.__version__,
+        "numpy": np.__version__, "train_seconds": round(train_time, 1),
+        "train_steps_per_second": round(cfg["steps"] / train_time, 1),
+    }
+    with open(os.path.join(out, "run_info.json"), "w") as f:
+        json.dump(run_info, f, indent=2)
+
+    print(f"\nFinal DQN: return {s['return']:.1f} | survived {s['survived']:.2f} | "
+          f"drug {s['total_drug']:.2f} | best simple policy return {best['return']:.1f}")
+    print(f"Training: {train_time / 60:.1f} min, {run_info['train_steps_per_second']} steps/s")
+    print(f"Saved to {out}\n")
+    sys.stdout.file.close()
+    sys.stdout = sys.stdout.stdout
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit("Usage: python run.py configs/<name>.json")
+    path = sys.argv[1]
+    with open(path) as f:
+        cfg = json.load(f)
+    torch.set_num_threads(1)  # small network: one thread is faster and more repeatable
+    cfg_name = os.path.splitext(os.path.basename(path))[0]
+    for seed in cfg["seeds"]:
+        run_one(cfg, cfg_name, seed)
+
+
+if __name__ == "__main__":
+    main()

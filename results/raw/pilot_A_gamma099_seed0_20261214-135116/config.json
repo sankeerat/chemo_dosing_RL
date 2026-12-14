@@ -1,0 +1,18 @@
+{
+  "description": "Pilot test A: SB3 default DQN settings, but gamma 0.99 instead of 0.95 (longer horizon, ~100 steps = 25 days). Tests whether pilot 1 failed because gamma 0.95 is too short-sighted.",
+  "setting": 1,
+  "n_act": 11,
+  "steps": 500000,
+  "seeds": [
+    0
+  ],
+  "eval_every": 25000,
+  "eval_episodes": 5,
+  "eval_seed_start": 10000,
+  "dqn": {
+    "gamma": 0.99
+  },
+  "seed": 0,
+  "config_file": "pilot_A_gamma099",
+  "run_id": "d79ac614"
+}
