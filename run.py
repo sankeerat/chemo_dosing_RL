@@ -18,6 +18,7 @@ import csv
 import json
 import os
 import platform
+import subprocess
 import sys
 import time
 import uuid
@@ -51,8 +52,42 @@ class Tee:
         self.file.flush()
 
 
-def make_env(cfg):
-    return gym.make(f"AhnChemoEnv-discrete-setting{cfg['setting']}", n_act=cfg["n_act"])
+class SeededReset(gym.Wrapper):
+    """Make training repeatable.
+
+    DTRGym's reset() calls np.random.seed(seed). When SB3 resets an episode without a
+    seed, that becomes np.random.seed(None), which reseeds numpy's global generator from
+    the operating system. SB3's exploration and replay sampling use that same generator,
+    so runs with the same seed gave different results. This wrapper gives every reset a
+    seed drawn from a generator seeded with the run's seed, so the whole run is repeatable.
+    It does not change the environment's dynamics or rewards.
+    """
+
+    def __init__(self, env, seed):
+        super().__init__(env)
+        self.rng = np.random.default_rng(seed)
+
+    def reset(self, *, seed=None, options=None):
+        if seed is None:
+            seed = int(self.rng.integers(2**31 - 1))
+        return self.env.reset(seed=seed, options=options)
+
+
+def git_commit():
+    """The project's current git commit (+ '-modified' if there are uncommitted changes)."""
+    try:
+        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
+                                capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "*.py", "configs"],
+                               capture_output=True, text=True).stdout.strip()
+        return commit + ("-modified" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
+def make_env(cfg, seed=None):
+    env = gym.make(f"AhnChemoEnv-discrete-setting{cfg['setting']}", n_act=cfg["n_act"])
+    return env if seed is None else SeededReset(env, seed)
 
 
 def run_episode(env, policy, seed, n_act):
@@ -146,7 +181,7 @@ def run_one(cfg, cfg_name, seed):
     # Train
     start = time.time()
     rows = []
-    model = DQN("MlpPolicy", make_env(cfg), seed=seed, device="cpu", verbose=0, **cfg["dqn"])
+    model = DQN("MlpPolicy", make_env(cfg, seed), seed=seed, device="cpu", verbose=0, **cfg["dqn"])
     model.learn(total_timesteps=cfg["steps"],
                 callback=EvalCallback(eval_env, eval_seeds, cfg["eval_every"], n_act, rows, start))
     train_time = time.time() - start
@@ -159,7 +194,7 @@ def run_one(cfg, cfg_name, seed):
     s = summarise(final)
 
     run_info = {
-        "run_id": run_id, "config_file": cfg_name, "seed": seed,
+        "run_id": run_id, "config_file": cfg_name, "seed": seed, "git_commit": git_commit(),
         "started": stamp, "python": platform.python_version(),
         "platform": platform.platform(), "processor": platform.processor(),
         "cpu_count": os.cpu_count(), "torch": torch.__version__,

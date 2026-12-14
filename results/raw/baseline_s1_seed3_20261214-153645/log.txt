@@ -1,0 +1,4 @@
+Run 1b05592e | config baseline_s1 | seed 3 | results\raw\baseline_s1_seed3_20261214-153645
+Best simple policy: fixed dose 0.5 (return 64.9)
+   25000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     54s
+   50000 steps | return   -163.2 | survived 0.00 | drug   0.00 |    124s

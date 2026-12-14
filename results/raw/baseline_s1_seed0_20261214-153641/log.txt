@@ -1,0 +1,4 @@
+Run f189ec5d | config baseline_s1 | seed 0 | results\raw\baseline_s1_seed0_20261214-153641
+Best simple policy: fixed dose 0.5 (return 64.9)
+   25000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     57s
+   50000 steps | return   -163.2 | survived 0.00 | drug   0.00 |    128s
