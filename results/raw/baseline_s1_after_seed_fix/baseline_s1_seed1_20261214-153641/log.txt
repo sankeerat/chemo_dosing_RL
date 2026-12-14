@@ -1,0 +1,47 @@
+Run 0eec0c92 | config baseline_s1 | seed 1 | results\raw\baseline_s1_seed1_20261214-153641
+Best simple policy: random (return 68.7)
+   25000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     56s
+   50000 steps | return   -163.2 | survived 0.00 | drug   0.00 |    127s
+   75000 steps | return   -214.1 | survived 0.00 | drug   2.80 |    159s
+  100000 steps | return    176.1 | survived 1.00 | drug  13.75 |    177s
+  125000 steps | return    303.4 | survived 1.00 | drug  15.35 |    195s
+  150000 steps | return    353.7 | survived 1.00 | drug  16.45 |    214s
+  175000 steps | return    337.4 | survived 1.00 | drug  17.12 |    233s
+  200000 steps | return    361.6 | survived 1.00 | drug  16.17 |    253s
+  225000 steps | return    342.9 | survived 1.00 | drug  15.75 |    274s
+  250000 steps | return    365.7 | survived 1.00 | drug  16.23 |    295s
+  275000 steps | return    360.1 | survived 1.00 | drug  15.40 |    314s
+  300000 steps | return    356.8 | survived 1.00 | drug  15.77 |    334s
+  325000 steps | return    365.6 | survived 1.00 | drug  15.00 |    354s
+  350000 steps | return    346.0 | survived 1.00 | drug  15.12 |    376s
+  375000 steps | return    361.4 | survived 1.00 | drug  15.68 |    395s
+  400000 steps | return    364.3 | survived 1.00 | drug  14.38 |    415s
+  425000 steps | return    365.7 | survived 1.00 | drug  17.75 |    435s
+  450000 steps | return    361.2 | survived 1.00 | drug  16.92 |    454s
+  475000 steps | return    365.3 | survived 1.00 | drug  14.65 |    474s
+  500000 steps | return    363.3 | survived 1.00 | drug  15.40 |    494s
+  525000 steps | return    365.7 | survived 1.00 | drug  14.98 |    514s
+  550000 steps | return    372.7 | survived 1.00 | drug  15.73 |    534s
+  575000 steps | return    369.7 | survived 1.00 | drug  15.33 |    555s
+  600000 steps | return    378.5 | survived 1.00 | drug  15.40 |    576s
+  625000 steps | return    378.8 | survived 1.00 | drug  16.05 |    598s
+  650000 steps | return    381.0 | survived 1.00 | drug  15.50 |    619s
+  675000 steps | return    370.6 | survived 1.00 | drug  15.08 |    641s
+  700000 steps | return    369.7 | survived 1.00 | drug  15.20 |    663s
+  725000 steps | return    383.9 | survived 1.00 | drug  15.77 |    683s
+  750000 steps | return    381.9 | survived 1.00 | drug  15.68 |    702s
+  775000 steps | return    377.5 | survived 1.00 | drug  15.45 |    722s
+  800000 steps | return    380.7 | survived 1.00 | drug  16.08 |    742s
+  825000 steps | return    378.6 | survived 1.00 | drug  16.02 |    762s
+  850000 steps | return    385.8 | survived 1.00 | drug  16.00 |    782s
+  875000 steps | return    392.7 | survived 1.00 | drug  16.85 |    802s
+  900000 steps | return    380.8 | survived 1.00 | drug  15.65 |    823s
+  925000 steps | return    389.9 | survived 1.00 | drug  16.60 |    844s
+  950000 steps | return    387.6 | survived 1.00 | drug  16.53 |    865s
+  975000 steps | return    384.4 | survived 1.00 | drug  16.28 |    887s
+ 1000000 steps | return    384.7 | survived 1.00 | drug  15.98 |    909s
+
+Final DQN: return 386.5 | survived 1.00 | drug 16.12 | best simple policy return 68.7
+Training: 15.1 min, 1100.4 steps/s
+Saved to results\raw\baseline_s1_seed1_20261214-153641
+

@@ -1,4 +1,0 @@
-Run 0eec0c92 | config baseline_s1 | seed 1 | results\raw\baseline_s1_seed1_20261214-153641
-Best simple policy: random (return 68.7)
-   25000 steps | return   -163.2 | survived 0.00 | drug   0.00 |     56s
-   50000 steps | return   -163.2 | survived 0.00 | drug   0.00 |    127s
