@@ -1,0 +1,20 @@
+Run a49fa72f | config references_s2 | setting 2 | 200 patients | results\raw\references_s2_20261217-160822
+fixed dose 0.0: survived 0.370 | drug   0.00 | return     65.9 |    21s
+fixed dose 0.1: survived 0.435 | drug   7.40 | return     78.9 |    29s
+fixed dose 0.2: survived 0.505 | drug  16.81 | return     75.4 |    39s
+fixed dose 0.3: survived 0.575 | drug  27.90 | return     56.7 |    50s
+fixed dose 0.4: survived 0.615 | drug  39.37 | return     46.1 |    62s
+fixed dose 0.5: survived 0.645 | drug  51.93 | return     12.9 |    74s
+fixed dose 0.6: survived 0.710 | drug  66.88 | return    -22.7 |    88s
+fixed dose 0.7: survived 0.745 | drug  81.04 | return    -55.4 |   102s
+fixed dose 0.8: survived 0.780 | drug  96.22 | return    -99.0 |   116s
+fixed dose 0.9: survived 0.800 | drug 110.60 | return   -135.4 |   131s
+fixed dose 1.0: survived 0.820 | drug 125.51 | return   -178.0 |   147s
+random seed 0: survived 0.645 | drug  51.81 | return     14.9 |   162s
+random seed 1: survived 0.645 | drug  51.58 | return     15.4 |   178s
+random seed 2: survived 0.645 | drug  51.53 | return     15.9 |   193s
+random seed 3: survived 0.640 | drug  51.45 | return     15.2 |   208s
+random seed 4: survived 0.645 | drug  51.67 | return     18.1 |   223s
+
+Best fixed dose by return: fixed dose 0.1 (survived 0.435, drug 7.40, return 78.9)
+Done in 3.7 min. Saved to results\raw\references_s2_20261217-160822

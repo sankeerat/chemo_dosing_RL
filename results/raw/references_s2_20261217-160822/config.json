@@ -1,0 +1,16 @@
+{
+  "description": "Reference policies for the contribution (Stage 3): every fixed dose (0, 0.1, ..., 1.0) and a uniformly random dose (5 random seeds), evaluated on setting 2 with the original reward, on the SAME 200 patients as the DQN final evaluation (evaluation seeds 10000-10199). Used for the trade-off figure and results tables.",
+  "setting": 2,
+  "n_act": 11,
+  "episodes": 200,
+  "eval_seed_start": 10000,
+  "random_policy_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "config_file": "references_s2",
+  "run_id": "a49fa72f"
+}
