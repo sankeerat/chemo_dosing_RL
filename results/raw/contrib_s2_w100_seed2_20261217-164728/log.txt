@@ -1,0 +1,27 @@
+Run 0ad9013d | config contrib_s2_w100 | seed 2 | reward weight 1.0 | results\raw\contrib_s2_w100_seed2_20261217-164728
+Best simple policy: fixed dose 0.1 (return 158.0)
+   50000 steps | return   -154.2 | survived 0.90 | drug  47.78 |     37s
+  100000 steps | return    157.8 | survived 0.80 | drug  27.91 |     77s
+  150000 steps | return    166.3 | survived 0.70 | drug  19.93 |    119s
+  200000 steps | return    220.9 | survived 0.60 | drug  11.84 |    163s
+  250000 steps | return    166.7 | survived 0.70 | drug  21.70 |    207s
+  300000 steps | return    228.1 | survived 0.70 | drug  18.60 |    253s
+  350000 steps | return     80.8 | survived 0.80 | drug  35.77 |    299s
+  400000 steps | return    183.0 | survived 0.80 | drug  31.41 |    344s
+  450000 steps | return    158.3 | survived 0.70 | drug  22.70 |    388s
+  500000 steps | return      5.8 | survived 0.90 | drug  47.09 |    433s
+  550000 steps | return     35.1 | survived 0.90 | drug  46.36 |    478s
+  600000 steps | return     38.2 | survived 0.90 | drug  45.88 |    522s
+  650000 steps | return     71.8 | survived 0.80 | drug  38.02 |    565s
+  700000 steps | return    113.5 | survived 0.90 | drug  40.93 |    608s
+  750000 steps | return    180.2 | survived 0.80 | drug  28.62 |    652s
+  800000 steps | return    194.4 | survived 0.80 | drug  26.68 |    696s
+  850000 steps | return     29.3 | survived 0.90 | drug  49.88 |    740s
+  900000 steps | return     73.8 | survived 0.90 | drug  48.06 |    784s
+  950000 steps | return     51.3 | survived 0.90 | drug  47.30 |    829s
+ 1000000 steps | return     87.1 | survived 0.90 | drug  43.15 |    874s
+
+Final DQN: return 151.8 | survived 0.81 | drug 31.97 | best simple policy return 158.0
+Training: 14.6 min, 1144.5 steps/s
+Saved to results\raw\contrib_s2_w100_seed2_20261217-164728
+

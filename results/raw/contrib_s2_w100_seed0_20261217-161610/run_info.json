@@ -1,0 +1,17 @@
+{
+  "run_id": "d91b289f",
+  "config_file": "contrib_s2_w100",
+  "seed": 0,
+  "git_commit": "1e5236d",
+  "started": "20261217-161610",
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "cpu_count": 20,
+  "torch": "2.12.1+cpu",
+  "sb3": "2.2.1",
+  "gymnasium": "0.28.1",
+  "numpy": "1.26.4",
+  "train_seconds": 895.5,
+  "train_steps_per_second": 1116.7
+}
