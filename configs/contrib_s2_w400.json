@@ -1,5 +1,5 @@
 {
-  "description": "Contribution (Stage 3): toxicity weight w = 4.0 on the drug penalty (reward N/N0 - T/T0 - w*u; death penalty unchanged), setting 2 (each patient's parameters vary by +/-5%). DQN settings and 1M-step budget identical to the baseline (baseline_s1.json). Evaluation always uses the original reward (w = 1), so returns are comparable across weights; clinical metrics are the main outcome. 10 patients per checkpoint, 200 patients for the final evaluation, 20 patients for the fixed-dose/random reference policies.",
+  "description": "Contribution (Stage 3): toxicity weight w = 4.0 on the drug penalty (reward N/N0 - T/T0 - w*u; death penalty unchanged), setting 2 (each patient's parameters vary by +/-5%). DQN settings and 1M-step budget identical to the baseline (baseline_s1.json). Seeds 0-4 run 17 Dec; seeds 5-9 added 17 Dec to narrow the confidence intervals (pre-set stopping rule: exactly 10 seeds per weight, no further additions). Evaluation always uses the original reward (w = 1), so returns are comparable across weights; clinical metrics are the main outcome. 10 patients per checkpoint, 200 patients for the final evaluation, 20 patients for the fixed-dose/random reference policies.",
   "setting": 2,
   "n_act": 11,
   "steps": 1000000,
@@ -8,7 +8,12 @@
     1,
     2,
     3,
-    4
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
   ],
   "eval_every": 50000,
   "eval_episodes": 10,

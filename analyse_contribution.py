@@ -75,7 +75,8 @@ def load(where):
             })
             curves.setdefault(w, []).append(pd.read_csv(os.path.join(f, "learning.csv")))
             configs.append({k: v for k, v in cfg.items()
-                            if k not in ("seed", "run_id", "reward_weight", "description", "config_file")})
+                            if k not in ("seed", "seeds", "run_id", "reward_weight",
+                                         "description", "config_file")})
     if any(c != configs[0] for c in configs):
         sys.exit("Runs differ in settings other than the reward weight; check their config.json files.")
     return pd.DataFrame(rows).sort_values(["weight", "seed"]), curves
@@ -179,14 +180,13 @@ def plot_tradeoff(summary, refs, path, n_seeds, n_patients):
         ax.errorbar(r.total_drug_mean, 100 * r.survival_rate_mean,
                     xerr=r.total_drug_ci95, yerr=100 * r.survival_rate_ci95,
                     fmt="o", color=c, markersize=6, elinewidth=1.2, capsize=2,
-                    markeredgecolor="white", markeredgewidth=1, zorder=3)
-        ax.annotate(f"w = {r.weight:g}", (r.total_drug_mean, 100 * r.survival_rate_mean),
-                    textcoords="offset points", xytext=(6, 4), fontsize=7, color=INK)
+                    markeredgecolor="white", markeredgewidth=1, zorder=3,
+                    label=f"DQN, w = {r.weight:g}")
     ax.set_xlabel(f"Total drug per course (mean over {n_patients} patients)")
     ax.set_ylabel("Patients surviving 150 days (%)")
     ax.set_xlim(left=0)
     ax.legend(loc="lower right", frameon=False, fontsize=6.5, labelcolor=INK,
-              title=f"DQN: mean ± 95% CI over {n_seeds} seeds", title_fontsize=6.5)
+              title=f"DQN points: mean ± 95% CI, {n_seeds} seeds", title_fontsize=6.5)
     fig.savefig(path + ".png", dpi=300, bbox_inches="tight")
     fig.savefig(path + ".pdf", bbox_inches="tight")
     plt.close(fig)
