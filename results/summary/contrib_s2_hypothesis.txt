@@ -1,11 +1,11 @@
-Hypothesis: w = 2 vs w = 1 reduces mean total drug by >= 20% with survival falling by <= 5 percentage points (n = 5 and 5 seeds).
+Hypothesis: w = 2 vs w = 1 reduces mean total drug by >= 20% with survival falling by <= 5 percentage points (n = 10 and 10 seeds).
 
-Total drug per course: w=1 27.96, w=2 24.64
-  reduction 11.9% (95% CI -13.8% to 37.5%; CI treats the w=1 mean as fixed) -> criterion NOT MET
-Survival rate: w=1 79.5%, w=2 77.6%
-  change -1.9 percentage points (95% CI -6.4 to +2.6) -> criterion MET
+Total drug per course: w=1 26.15, w=2 22.91
+  reduction 12.4% (95% CI -3.0% to 27.8%; CI treats the w=1 mean as fixed) -> criterion NOT MET
+Survival rate: w=1 78.5%, w=2 75.5%
+  change -2.9 percentage points (95% CI -5.9 to +0.1) -> criterion MET
 
 Verdict (point estimates, as pre-set): hypothesis NOT SUPPORTED.
-Read the confidence intervals alongside the verdict: with 5 seeds per weight they can be wide.
+Read the confidence intervals alongside the verdict: with 10 seeds per weight they can be wide.
 
 Reference policies from: results\raw\references_s2_20261217-160822
