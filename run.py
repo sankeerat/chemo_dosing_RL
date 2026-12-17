@@ -73,6 +73,27 @@ class SeededReset(gym.Wrapper):
         return self.env.reset(seed=seed, options=options)
 
 
+class DoseWeight(gym.Wrapper):
+    """Contribution: scale the drug penalty in the reward by w.
+
+    DTRGym's reward is r = N/N0 - T/T0 - u (u = dose in [0, 1]), or -100 on the step
+    the patient dies. This wrapper turns it into r = N/N0 - T/T0 - w*u by adding
+    -(w - 1)*u on every non-terminal step. The death penalty, dynamics and observations
+    are unchanged. w = 1 gives back the original reward exactly.
+    """
+
+    def __init__(self, env, w, n_act):
+        super().__init__(env)
+        self.w, self.n_act = w, n_act
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        if not terminated:
+            u = int(action) / (self.n_act - 1)
+            reward = float(reward) - (self.w - 1.0) * u
+        return obs, reward, terminated, truncated, info
+
+
 def git_commit():
     """The project's current git commit (+ '-modified' if there are uncommitted changes)."""
     try:
@@ -85,8 +106,11 @@ def git_commit():
         return "unknown"
 
 
-def make_env(cfg, seed=None):
+def make_env(cfg, seed=None, weighted=False):
+    """Seeded + weighted for training; plain (original reward) for evaluation."""
     env = gym.make(f"AhnChemoEnv-discrete-setting{cfg['setting']}", n_act=cfg["n_act"])
+    if weighted and cfg.get("reward_weight", 1.0) != 1.0:
+        env = DoseWeight(env, cfg["reward_weight"], cfg["n_act"])
     return env if seed is None else SeededReset(env, seed)
 
 
@@ -157,22 +181,26 @@ def run_one(cfg, cfg_name, seed):
     out = os.path.join("results", "raw", f"{cfg_name}_seed{seed}_{stamp}")
     os.makedirs(out)
     sys.stdout = Tee(os.path.join(out, "log.txt"))
-    print(f"Run {run_id} | config {cfg_name} | seed {seed} | {out}")
+    print(f"Run {run_id} | config {cfg_name} | seed {seed} | "
+          f"reward weight {cfg.get('reward_weight', 1.0)} | {out}")
 
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump({**cfg, "seed": seed, "config_file": cfg_name, "run_id": run_id}, f, indent=2)
 
     n_act = cfg["n_act"]
-    eval_seeds = list(range(cfg["eval_seed_start"], cfg["eval_seed_start"] + cfg["eval_episodes"]))
+    start_seed = cfg["eval_seed_start"]
+    eval_seeds = list(range(start_seed, start_seed + cfg["eval_episodes"]))
+    base_seeds = list(range(start_seed, start_seed + cfg.get("baseline_episodes", cfg["eval_episodes"])))
+    final_seeds = list(range(start_seed, start_seed + cfg.get("final_eval_episodes", cfg["eval_episodes"])))
     eval_env = make_env(cfg)
 
     # Fixed-dose and random baselines on the same evaluation patients
     rng = np.random.default_rng(seed)
     baselines = []
     for a in range(n_act):
-        s = summarise(evaluate(eval_env, lambda o, a=a: a, eval_seeds, n_act))
+        s = summarise(evaluate(eval_env, lambda o, a=a: a, base_seeds, n_act))
         baselines.append({"policy": f"fixed dose {a / (n_act - 1):.1f}", **s})
-    s = summarise(evaluate(eval_env, lambda o: rng.integers(n_act), eval_seeds, n_act))
+    s = summarise(evaluate(eval_env, lambda o: rng.integers(n_act), base_seeds, n_act))
     baselines.append({"policy": "random", **s})
     write_csv(os.path.join(out, "baselines.csv"), baselines)
     best = max(baselines, key=lambda r: r["return"])
@@ -181,7 +209,7 @@ def run_one(cfg, cfg_name, seed):
     # Train
     start = time.time()
     rows = []
-    model = DQN("MlpPolicy", make_env(cfg, seed), seed=seed, device="cpu", verbose=0, **cfg["dqn"])
+    model = DQN("MlpPolicy", make_env(cfg, seed, weighted=True), seed=seed, device="cpu", verbose=0, **cfg["dqn"])
     model.learn(total_timesteps=cfg["steps"],
                 callback=EvalCallback(eval_env, eval_seeds, cfg["eval_every"], n_act, rows, start))
     train_time = time.time() - start
@@ -189,7 +217,7 @@ def run_one(cfg, cfg_name, seed):
 
     # Final evaluation
     greedy = lambda o: model.predict(o, deterministic=True)[0]
-    final = evaluate(eval_env, greedy, eval_seeds, n_act)
+    final = evaluate(eval_env, greedy, final_seeds, n_act)
     write_csv(os.path.join(out, "final.csv"), final)
     s = summarise(final)
 
