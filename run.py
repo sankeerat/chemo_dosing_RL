@@ -4,15 +4,25 @@ Usage (from the project folder, with the venv active):
     python run.py configs/baseline_s1.json            # runs every seed in the config, one after another
     python run.py configs/baseline_s1.json --seed 2   # runs only seed 2 (must be listed in the config),
                                                       # so several seeds can run in parallel terminals
+    python run.py configs/baseline_s1.json --seed 0 --save-model
+                                                      # as above, and also save the trained network to
+                                                      # model.zip, for policy analysis
 
 Every setting comes from the config file. Each seed in the config gets its own
 run folder: results/raw/<config name>_seed<seed>_<timestamp>/ containing
+
+With --save-model the run folder goes in results/raw/policy_models/ instead. Those
+runs repeat a seed that has already been run, so keeping them in a sub-folder means
+summarise.py and analyse_contribution.py (which ignore sub-folders) still see exactly
+one run per seed, while rollout_policies.py (which searches sub-folders) finds them.
+The run folder contains
     config.json      the exact config used (copied), plus the seed
     run_info.json    run ID, software versions, hardware, wall-clock time
     learning.csv     greedy-policy evaluation every eval_every steps
     baselines.csv    fixed-dose and random policies on the same evaluation patients
     final.csv        final evaluation, one row per evaluation patient
     log.txt          everything printed during the run
+    model.zip        the trained network (only with --save-model)
 """
 import csv
 import json
@@ -175,14 +185,20 @@ class EvalCallback(BaseCallback):
         return True
 
 
-def run_one(cfg, cfg_name, seed):
+def run_one(cfg, cfg_name, seed, save_model=False):
     run_id = uuid.uuid4().hex[:8]
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    out = os.path.join("results", "raw", f"{cfg_name}_seed{seed}_{stamp}")
+    # A --save-model run repeats a seed that has already been run, so it is kept in its
+    # own sub-folder and cannot be double-counted by the summary scripts.
+    root = os.path.join("results", "raw", "policy_models") if save_model else os.path.join("results", "raw")
+    out = os.path.join(root, f"{cfg_name}_seed{seed}_{stamp}")
     os.makedirs(out)
     sys.stdout = Tee(os.path.join(out, "log.txt"))
     print(f"Run {run_id} | config {cfg_name} | seed {seed} | "
           f"reward weight {cfg.get('reward_weight', 1.0)} | {out}")
+    if save_model:
+        print("Policy-analysis run: kept in results/raw/policy_models/, so the seed is not "
+              "counted twice by summarise.py or analyse_contribution.py.")
 
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump({**cfg, "seed": seed, "config_file": cfg_name, "run_id": run_id}, f, indent=2)
@@ -215,6 +231,13 @@ def run_one(cfg, cfg_name, seed):
     train_time = time.time() - start
     write_csv(os.path.join(out, "learning.csv"), rows)
 
+    # Optional: keep the trained network so the policy can be analysed later.
+    # Saving only serialises the network and does not draw random numbers, so a run
+    # with --save-model is identical to the same run without it.
+    if save_model:
+        model.save(os.path.join(out, "model"))
+        print(f"Saved model to {os.path.join(out, 'model.zip')}")
+
     # Final evaluation
     greedy = lambda o: model.predict(o, deterministic=True)[0]
     final = evaluate(eval_env, greedy, final_seeds, n_act)
@@ -241,23 +264,39 @@ def run_one(cfg, cfg_name, seed):
     sys.stdout = sys.stdout.stdout
 
 
+USAGE = "Usage: python run.py configs/<name>.json [--seed N] [--save-model]"
+
+
 def main():
     args = sys.argv[1:]
-    if len(args) not in (1, 3) or (len(args) == 3 and args[1] != "--seed"):
-        sys.exit("Usage: python run.py configs/<name>.json [--seed N]")
-    path = args[0]
+    if not args or args[0].startswith("--"):
+        sys.exit(USAGE)
+    path, rest = args[0], args[1:]
+
+    save_model, only_seed, i = False, None, 0
+    while i < len(rest):
+        if rest[i] == "--save-model":
+            save_model, i = True, i + 1
+        elif rest[i] == "--seed" and i + 1 < len(rest):
+            try:
+                only_seed = int(rest[i + 1])
+            except ValueError:
+                sys.exit(f"--seed needs a whole number, got {rest[i + 1]!r}\n{USAGE}")
+            i += 2
+        else:
+            sys.exit(f"Unknown argument {rest[i]!r}\n{USAGE}")
+
     with open(path) as f:
         cfg = json.load(f)
     seeds = cfg["seeds"]
-    if len(args) == 3:
-        seed = int(args[2])
-        if seed not in seeds:
-            sys.exit(f"Seed {seed} is not listed in {path} (seeds: {seeds})")
-        seeds = [seed]
+    if only_seed is not None:
+        if only_seed not in seeds:
+            sys.exit(f"Seed {only_seed} is not listed in {path} (seeds: {seeds})")
+        seeds = [only_seed]
     torch.set_num_threads(1)  # small network: one thread is faster and more repeatable
     cfg_name = os.path.splitext(os.path.basename(path))[0]
     for seed in seeds:
-        run_one(cfg, cfg_name, seed)
+        run_one(cfg, cfg_name, seed, save_model=save_model)
 
 
 if __name__ == "__main__":

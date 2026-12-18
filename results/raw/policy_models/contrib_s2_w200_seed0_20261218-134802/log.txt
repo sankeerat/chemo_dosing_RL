@@ -1,0 +1,29 @@
+Run 5e6eca70 | config contrib_s2_w200 | seed 0 | reward weight 2.0 | results\raw\policy_models\contrib_s2_w200_seed0_20261218-134802
+Policy-analysis run: kept in results/raw/policy_models/, so the seed is not counted twice by summarise.py or analyse_contribution.py.
+Best simple policy: fixed dose 0.1 (return 158.0)
+   50000 steps | return     80.4 | survived 0.30 | drug   0.12 |    160s
+  100000 steps | return    226.1 | survived 0.60 | drug   7.48 |    321s
+  150000 steps | return    216.5 | survived 0.60 | drug   9.73 |    490s
+  200000 steps | return    184.1 | survived 0.60 | drug  16.52 |    668s
+  250000 steps | return    209.0 | survived 0.60 | drug  12.21 |    851s
+  300000 steps | return    209.0 | survived 0.60 | drug  12.96 |   1024s
+  350000 steps | return    227.6 | survived 0.60 | drug   8.94 |   1207s
+  400000 steps | return     49.2 | survived 0.80 | drug  40.75 |   1397s
+  450000 steps | return    102.5 | survived 0.80 | drug  30.46 |   1582s
+  500000 steps | return    137.4 | survived 0.80 | drug  28.49 |   1762s
+  550000 steps | return     21.2 | survived 0.90 | drug  44.81 |   1943s
+  600000 steps | return    158.5 | survived 0.60 | drug  10.06 |   2120s
+  650000 steps | return    180.8 | survived 0.60 | drug  16.56 |   2233s
+  700000 steps | return    210.8 | survived 0.60 | drug   9.45 |   2324s
+  750000 steps | return    143.9 | survived 0.80 | drug  24.03 |   2414s
+  800000 steps | return     61.2 | survived 0.80 | drug  34.74 |   2503s
+  850000 steps | return     93.6 | survived 0.90 | drug  39.74 |   2596s
+  900000 steps | return    101.3 | survived 0.80 | drug  30.29 |   2686s
+  950000 steps | return     80.3 | survived 0.90 | drug  38.67 |   2777s
+ 1000000 steps | return     48.0 | survived 0.80 | drug  38.84 |   2870s
+Saved model to results\raw\policy_models\contrib_s2_w200_seed0_20261218-134802\model.zip
+
+Final DQN: return 104.0 | survived 0.78 | drug 31.01 | best simple policy return 158.0
+Training: 47.8 min, 348.4 steps/s
+Saved to results\raw\policy_models\contrib_s2_w200_seed0_20261218-134802
+
