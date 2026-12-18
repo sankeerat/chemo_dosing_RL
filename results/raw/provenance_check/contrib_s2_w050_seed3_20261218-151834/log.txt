@@ -1,0 +1,28 @@
+Run 2aa4504f | config contrib_s2_w050 | seed 3 | reward weight 0.5 | results\raw\provenance_check\contrib_s2_w050_seed3_20261218-151834
+Kept in results/raw/provenance_check/, so this seed is not counted twice by summarise.py or analyse_contribution.py.
+Best simple policy: fixed dose 0.1 (return 158.0)
+   50000 steps | return    134.8 | survived 0.90 | drug  39.62 |     36s
+  100000 steps | return    135.9 | survived 0.90 | drug  52.19 |     76s
+  150000 steps | return    160.6 | survived 0.90 | drug  38.40 |    119s
+  200000 steps | return    151.2 | survived 0.80 | drug  32.01 |    164s
+  250000 steps | return    165.9 | survived 0.80 | drug  32.95 |    212s
+  300000 steps | return     90.4 | survived 0.80 | drug  35.57 |    258s
+  350000 steps | return    184.7 | survived 0.90 | drug  38.26 |    307s
+  400000 steps | return    149.3 | survived 0.90 | drug  42.94 |    351s
+  450000 steps | return     -0.8 | survived 0.90 | drug  54.29 |    396s
+  500000 steps | return     26.0 | survived 0.90 | drug  47.78 |    443s
+  550000 steps | return    177.6 | survived 0.80 | drug  39.78 |    493s
+  600000 steps | return     32.9 | survived 0.90 | drug  48.36 |    540s
+  650000 steps | return    184.6 | survived 0.90 | drug  36.98 |    585s
+  700000 steps | return     26.8 | survived 0.90 | drug  60.27 |    630s
+  750000 steps | return     28.5 | survived 0.90 | drug  47.49 |    674s
+  800000 steps | return     10.2 | survived 0.90 | drug  47.78 |    718s
+  850000 steps | return    165.9 | survived 0.90 | drug  38.11 |    762s
+  900000 steps | return    187.5 | survived 0.90 | drug  39.15 |    807s
+  950000 steps | return    147.7 | survived 0.80 | drug  38.47 |    851s
+ 1000000 steps | return    163.8 | survived 0.80 | drug  47.60 |    895s
+
+Final DQN: return 144.5 | survived 0.81 | drug 47.54 | best simple policy return 158.0
+Training: 14.9 min, 1116.8 steps/s
+Saved to results\raw\provenance_check\contrib_s2_w050_seed3_20261218-151834
+

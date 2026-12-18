@@ -1,0 +1,36 @@
+{
+  "description": "Contribution (Stage 3): toxicity weight w = 1.0 on the drug penalty (reward N/N0 - T/T0 - w*u; death penalty unchanged), setting 2 (each patient's parameters vary by +/-5%). DQN settings and 1M-step budget identical to the baseline (baseline_s1.json). Seeds 0-4 run 17 Dec; seeds 5-9 added 17 Dec to narrow the confidence intervals (pre-set stopping rule: exactly 10 seeds per weight, no further additions). Evaluation always uses the original reward (w = 1), so returns are comparable across weights; clinical metrics are the main outcome. 10 patients per checkpoint, 200 patients for the final evaluation, 20 patients for the fixed-dose/random reference policies.",
+  "setting": 2,
+  "n_act": 11,
+  "steps": 1000000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "eval_every": 50000,
+  "eval_episodes": 10,
+  "eval_seed_start": 10000,
+  "dqn": {
+    "gamma": 0.99,
+    "learning_rate": 0.001,
+    "batch_size": 128,
+    "target_update_interval": 1000,
+    "learning_starts": 5000,
+    "exploration_fraction": 0.2,
+    "exploration_final_eps": 0.005
+  },
+  "reward_weight": 1.0,
+  "baseline_episodes": 20,
+  "final_eval_episodes": 200,
+  "seed": 3,
+  "config_file": "contrib_s2_w100",
+  "run_id": "1fbdc4d3"
+}
