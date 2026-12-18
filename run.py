@@ -7,15 +7,20 @@ Usage (from the project folder, with the venv active):
     python run.py configs/baseline_s1.json --seed 0 --save-model
                                                       # as above, and also save the trained network to
                                                       # model.zip, for policy analysis
+    python run.py configs/baseline_s1.json --seed 3 --tag provenance_check
+                                                      # write the run folder into
+                                                      # results/raw/provenance_check/ instead, so a seed
+                                                      # that has already been run is not counted twice
 
 Every setting comes from the config file. Each seed in the config gets its own
 run folder: results/raw/<config name>_seed<seed>_<timestamp>/ containing
 
-With --save-model the run folder goes in results/raw/policy_models/ instead. Those
-runs repeat a seed that has already been run, so keeping them in a sub-folder means
+With --save-model the run folder goes in results/raw/policy_models/ instead, and with
+--tag NAME it goes in results/raw/NAME/ (--tag wins if both are given). Those runs
+repeat a seed that has already been run, so keeping them in a sub-folder means
 summarise.py and analyse_contribution.py (which ignore sub-folders) still see exactly
-one run per seed, while rollout_policies.py (which searches sub-folders) finds them.
-The run folder contains
+one run per seed, while rollout_policies.py (which searches sub-folders) finds any
+saved models. The run folder contains
     config.json      the exact config used (copied), plus the seed
     run_info.json    run ID, software versions, hardware, wall-clock time
     learning.csv     greedy-policy evaluation every eval_every steps
@@ -185,20 +190,21 @@ class EvalCallback(BaseCallback):
         return True
 
 
-def run_one(cfg, cfg_name, seed, save_model=False):
+def run_one(cfg, cfg_name, seed, save_model=False, tag=None):
     run_id = uuid.uuid4().hex[:8]
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    # A --save-model run repeats a seed that has already been run, so it is kept in its
-    # own sub-folder and cannot be double-counted by the summary scripts.
-    root = os.path.join("results", "raw", "policy_models") if save_model else os.path.join("results", "raw")
+    # A run that repeats a seed already in the study is kept in its own sub-folder, so it
+    # cannot be double-counted by the summary scripts (they glob only the top level).
+    sub = tag or ("policy_models" if save_model else None)
+    root = os.path.join("results", "raw", sub) if sub else os.path.join("results", "raw")
     out = os.path.join(root, f"{cfg_name}_seed{seed}_{stamp}")
     os.makedirs(out)
     sys.stdout = Tee(os.path.join(out, "log.txt"))
     print(f"Run {run_id} | config {cfg_name} | seed {seed} | "
           f"reward weight {cfg.get('reward_weight', 1.0)} | {out}")
-    if save_model:
-        print("Policy-analysis run: kept in results/raw/policy_models/, so the seed is not "
-              "counted twice by summarise.py or analyse_contribution.py.")
+    if sub:
+        print(f"Kept in results/raw/{sub}/, so this seed is not counted twice by "
+              "summarise.py or analyse_contribution.py.")
 
     with open(os.path.join(out, "config.json"), "w") as f:
         json.dump({**cfg, "seed": seed, "config_file": cfg_name, "run_id": run_id}, f, indent=2)
@@ -264,7 +270,7 @@ def run_one(cfg, cfg_name, seed, save_model=False):
     sys.stdout = sys.stdout.stdout
 
 
-USAGE = "Usage: python run.py configs/<name>.json [--seed N] [--save-model]"
+USAGE = "Usage: python run.py configs/<name>.json [--seed N] [--save-model] [--tag NAME]"
 
 
 def main():
@@ -273,10 +279,15 @@ def main():
         sys.exit(USAGE)
     path, rest = args[0], args[1:]
 
-    save_model, only_seed, i = False, None, 0
+    save_model, only_seed, tag, i = False, None, None, 0
     while i < len(rest):
         if rest[i] == "--save-model":
             save_model, i = True, i + 1
+        elif rest[i] == "--tag" and i + 1 < len(rest):
+            tag = rest[i + 1]
+            if os.sep in tag or (os.altsep and os.altsep in tag) or tag in (".", ".."):
+                sys.exit(f"--tag must be a plain folder name, got {tag!r}")
+            i += 2
         elif rest[i] == "--seed" and i + 1 < len(rest):
             try:
                 only_seed = int(rest[i + 1])
@@ -296,7 +307,7 @@ def main():
     torch.set_num_threads(1)  # small network: one thread is faster and more repeatable
     cfg_name = os.path.splitext(os.path.basename(path))[0]
     for seed in seeds:
-        run_one(cfg, cfg_name, seed, save_model=save_model)
+        run_one(cfg, cfg_name, seed, save_model=save_model, tag=tag)
 
 
 if __name__ == "__main__":
