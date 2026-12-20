@@ -183,7 +183,7 @@ def main():
 
 
 def plot(prof, path, n_patients):
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(3.5, 4.6), sharex=True)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(3.5, 5.0), sharex=True)
     for w in sorted(prof["weight"].unique()):
         d = prof[prof["weight"] == w].groupby("day", as_index=False).mean(numeric_only=True)
         kw = dict(color=WEIGHT_COLOURS.get(w, INK2), linestyle=WEIGHT_STYLES.get(w, "-"),
@@ -193,10 +193,13 @@ def plot(prof, path, n_patients):
 
     ax1.set_ylabel("mean dose (fraction of max)", fontsize=8, color=INK)
     ax2.set_ylabel("mean tumour (relative)", fontsize=8, color=INK)
+    ax1.tick_params(labelbottom=True)   # x numbers on both panels; drop this line
     ax2.set_xlabel("day", fontsize=8, color=INK)
     ax1.legend(frameon=False, fontsize=7, labelcolor=INK)
-    for ax, tag in ((ax1, "(a) treatment schedule"), (ax2, "(b) tumour response")):
-        ax.set_title(tag, fontsize=8, color=INK, loc="left")
+    for ax, tag, title in ((ax1, "(a)", "treatment schedule"), (ax2, "(b)", "tumour response")):
+        ax.text(-0.30, 1.02, tag, transform=ax.transAxes, fontsize=8,
+                fontweight="bold", color=INK, ha="left", va="top")
+        ax.set_title(title, fontsize=8, color=INK, loc="left")
         ax.grid(True, color=GRID, linewidth=0.6)
         ax.set_axisbelow(True)
         ax.tick_params(labelsize=7, colors=INK2)
