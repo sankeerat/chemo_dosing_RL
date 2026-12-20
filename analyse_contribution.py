@@ -193,7 +193,7 @@ def plot_tradeoff(summary, refs, path, n_seeds, n_patients):
 
 
 def plot_curves(curves, path):
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 4.2), sharex=True, gridspec_kw={"hspace": 0.12})
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(3.5, 4.3), sharex=True, gridspec_kw={"hspace": 0.16})
     for ax in (a1, a2):
         style(ax)
     for w, _ in WEIGHTS:
@@ -207,8 +207,12 @@ def plot_curves(curves, path):
             sd = M.std(0, ddof=1) if len(runs) > 1 else np.zeros_like(m)
             ax.fill_between(steps, m - sd, m + sd, color=c, alpha=0.15, linewidth=0)
             ax.plot(steps, m, color=c, linewidth=1.5, label=f"w = {w:g}")
+    for ax, tag in ((a1, "(a)"), (a2, "(b)")):
+        ax.text(-0.30, 1.02, tag, transform=ax.transAxes, fontsize=8,
+                fontweight="bold", color=INK, ha="left", va="top")
     a1.set_ylabel("Survival (%), 10 patients")
     a2.set_ylabel("Total drug per course")
+    a1.tick_params(labelbottom=True)   # x numbers on both panels; drop this line
     a2.set_xlabel("Training steps (millions)")
     a1.legend(loc="lower right", frameon=False, fontsize=6.5, labelcolor=INK,
               title="mean ± std over seeds", title_fontsize=6.5)
