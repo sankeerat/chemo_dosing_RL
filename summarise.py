@@ -95,8 +95,8 @@ def plot(config, runs, out_base):
 
     plt.rcParams.update({"font.size": 8, "axes.edgecolor": INK2, "axes.labelcolor": INK,
                          "xtick.color": INK2, "ytick.color": INK2, "font.family": "sans-serif"})
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(3.5, 4.4), sharex=True,
-                                   gridspec_kw={"height_ratios": [3, 2], "hspace": 0.12})
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(3.5, 4.5), sharex=True,
+                                   gridspec_kw={"height_ratios": [3, 2], "hspace": 0.14})
     for ax in (ax1, ax2):
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="y", color="#e6e6e6", linewidth=0.6)
@@ -108,10 +108,15 @@ def plot(config, runs, out_base):
     ax1.plot(x, m, color=BLUE, linewidth=1.5, label=f"DQN, mean ± std ({len(runs)} seeds)")
     ax1.axhline(DTRBENCH_DQN[0], color=ORANGE, linewidth=1.2, linestyle="--",
                 label=f"DTR-Bench DQN ({DTRBENCH_DQN[0]:.1f} ± {DTRBENCH_DQN[1]:.1f})")
-    ax1.axhline(best_fixed_return, color=GREY, linewidth=1.2, linestyle="--",
-                label=f"Best fixed dose, {best_fixed.split()[-1]} ({best_fixed_return:.1f})")
-    ax1.axhline(random_return, color=GREY, linewidth=1.2, linestyle=":",
-                label=f"Random policy ({random_return:.1f})")
+    # Both references are plotted. They differ by ~2 units on a ~1000-unit axis, i.e.
+    # 0.36 pt against a 1.2 pt line, so they cannot be resolved at this scale whatever
+    # the styling. Giving them the SAME dash pattern makes them overlap into one
+    # slightly thicker line; a dashed plus a dotted line interleaved into a boxy smear.
+    for y in (best_fixed_return, random_return):
+        ax1.axhline(y, color=GREY, linewidth=1.2, linestyle=(0, (6, 3)))
+    ax1.text(x[0], max(best_fixed_return, random_return) + 22,
+             f"best fixed dose ({best_fixed_return:.0f}) and random ({random_return:.0f})",
+             fontsize=6.5, color=INK2, va="bottom")
     ax1.set_ylabel("Episode return")
     ax1.legend(loc="lower right", frameon=False, fontsize=6.5, labelcolor=INK)
 
@@ -119,14 +124,21 @@ def plot(config, runs, out_base):
     m, s = D.mean(0), D.std(0, ddof=1)
     ax2.fill_between(x, np.maximum(m - s, 0), m + s, color=BLUE, alpha=0.2, linewidth=0)
     ax2.plot(x, m, color=BLUE, linewidth=1.5)
-    ax2.axhline(best_fixed_drug, color=GREY, linewidth=1.2, linestyle="--")
-    ax2.axhline(random_drug, color=GREY, linewidth=1.2, linestyle=":")
+    for y in (best_fixed_drug, random_drug):
+        ax2.axhline(y, color=GREY, linewidth=1.2, linestyle=(0, (6, 3)))
     ax2.text(x[0], max(best_fixed_drug, random_drug) - 3,
              f"best fixed dose ({best_fixed_drug:.0f}) and random ({random_drug:.0f})",
              fontsize=6.5, color=INK2, va="top")
     ax2.set_ylabel("Total drug per course")
+    ax1.tick_params(labelbottom=True)   # x numbers on both panels; drop this line
     ax2.set_xlabel("Training steps (millions)")
-    ax2.set_ylim(bottom=0)
+    # headroom above the reference lines: without it they sit at ~97% of the panel
+    # height and, with the top spine hidden, read as clipped
+    ax2.set_ylim(0, max(best_fixed_drug, random_drug) * 1.18)
+
+    for ax, tag in ((ax1, "(a)"), (ax2, "(b)")):
+        ax.text(-0.30, 1.02, tag, transform=ax.transAxes, fontsize=8,
+                fontweight="bold", color=INK, ha="left", va="top")
 
     fig.align_ylabels((ax1, ax2))
     os.makedirs(os.path.dirname(out_base), exist_ok=True)
