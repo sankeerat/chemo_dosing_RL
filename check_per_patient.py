@@ -1,20 +1,3 @@
-"""Check the per-patient claims in Sections 9.5 and 10.2 against policy_summary.csv.
-
-Run from the project folder:  python check_per_patient.py
-
-Reads results/summary/policy_summary.csv (written by rollout_policies.py, one row per
-patient per weight) and recomputes, per weight:
-
-  9.5  "the least any patient receives is three and a half days of drug"
-  9.5  "the median patient receives ... at between 0.81 and 0.92 of the maximum dose"
-  9.5  "the median patient receives a single block of treatment at 0.91 of the maximum
-        dose"  (w = 4)
-  10.2 "the median patient receives about sixteen days of drug in all and takes the last
-        of it on day 18"  (w = 1)
-  10.2 "62% of its patients ... receive at most two blocks over a median of 130 days at
-        0.21 of the maximum dose"  (w = 2)
-  10.2 "A further 15% are treated quite differently, in more than twenty separate bursts"
-"""
 import os
 
 import numpy as np
@@ -49,15 +32,18 @@ print()
 w2 = d[d.weight == 2.0]
 few = w2[w2.dosing_blocks <= 2]
 many = w2[w2.dosing_blocks > 20]
-print("w = 2 split (10.2):")
+print("w = 2 split (9.5):")
 print(f"  at most two blocks : {100*len(few)/len(w2):.1f}% of patients "
-      f"(10.2 says 62%)")
+      f"(9.5 says 62%)")
 if len(few):
-    print(f"      their median last_dose_day {few.last_dose_day.median():.1f} "
-          f"(10.2 says 130), median dose while treating "
-          f"{few.mean_dose_while_treating.median():.3f} (10.2 says 0.21)")
+    # 9.5's "a median of 130 days" is days ON DRUG, i.e. treatment_days - not
+    # last_dose_day, which is the span to the final dose. Both are printed.
+    print(f"      median treatment_days {few.treatment_days.median():.1f} (9.5 says 130)"
+          f"   [last_dose_day {few.last_dose_day.median():.1f}, the span, not the claim]")
+    print(f"      median dose while treating {few.mean_dose_while_treating.median():.3f} "
+          f"(9.5 says 0.16 for THIS subgroup; 0.21 is the overall w=2 median)")
 print(f"  more than 20 blocks: {100*len(many)/len(w2):.1f}% of patients "
-      f"(10.2 says 15%)")
+      f"(9.5 says 15%)")
 print()
 
 w1 = d[d.weight == 1.0]

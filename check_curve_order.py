@@ -1,20 +1,3 @@
-"""Recompute Section 9.2's ordering claims from the learning curves.
-
-Run from the repo root, same place you run analyse_contribution.py:
-
-    python check_curve_order.py
-
-Reads the same learning.csv files that Figure 3 is drawn from, and prints each figure
-beside the claim it checks, so the two can be compared without reading the paper.
-
-Section 9.2 states:
-  "From 150,000 steps onward the four weights fall in weight order on drug at 16 of the
-   18 remaining checkpoints and on survival at 14, and every adjacent pair is correctly
-   ordered at at least 16 of the 18. The exceptions sit in the two closest pairs:
-   w = 0.5 against w = 1 and w = 2 against w = 4 each invert on survival at two
-   checkpoints, the last of them among the first pair's, where w = 1 reaches 82%
-   against w = 0.5's 78%."
-"""
 import glob, os, sys
 import numpy as np
 import pandas as pd
@@ -72,7 +55,8 @@ for k in range(3):
 print(f"\n  worst adjacent pair on either measure: {worst_n}/{n} ({100*worst_n/n:.2f}%)"
       f"   <-- 9.2: \"at at least 16 of the 18\"")
 
-print("\nINVERSIONS on survival, by pair (9.2: the two closest pairs invert twice each):")
+print("\nINVERSIONS on survival, by pair.  9.2 now says: the worst two pairs are")
+print("  w=0.5 vs w=1 and w=2 vs w=4, each inverting twice, against one for w=1 vs w=2:")
 for k in range(3):
     a, b = ws[k], ws[k + 1]
     idx = [i for i in range(n) if surv[a][i] <= surv[b][i]]

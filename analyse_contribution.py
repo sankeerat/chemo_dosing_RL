@@ -212,7 +212,6 @@ def plot_curves(curves, path):
                 fontweight="bold", color=INK, ha="left", va="top")
     a1.set_ylabel("Survival (%), 10 patients")
     a2.set_ylabel("Total drug per course")
-    a1.tick_params(labelbottom=True)   # x numbers on both panels; drop this line
     a2.set_xlabel("Training steps (millions)")
     a1.legend(loc="lower right", frameon=False, fontsize=6.5, labelcolor=INK,
               title="mean ± std over seeds", title_fontsize=6.5)

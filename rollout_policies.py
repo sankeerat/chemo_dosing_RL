@@ -192,8 +192,7 @@ def plot(prof, path, n_patients):
         ax2.plot(d["day"], d["mean_tumour"], **kw)
 
     ax1.set_ylabel("mean dose (fraction of max)", fontsize=8, color=INK)
-    ax2.set_ylabel("mean tumour (relative)", fontsize=8, color=INK)
-    ax1.tick_params(labelbottom=True)   # x numbers on both panels; drop this line
+    ax2.set_ylabel("mean tumour population", fontsize=8, color=INK)
     ax2.set_xlabel("day", fontsize=8, color=INK)
     ax1.legend(frameon=False, fontsize=7, labelcolor=INK)
     for ax, tag, title in ((ax1, "(a)", "treatment schedule"), (ax2, "(b)", "tumour response")):

@@ -130,7 +130,6 @@ def plot(config, runs, out_base):
              f"best fixed dose ({best_fixed_drug:.0f}) and random ({random_drug:.0f})",
              fontsize=6.5, color=INK2, va="top")
     ax2.set_ylabel("Total drug per course")
-    ax1.tick_params(labelbottom=True)   # x numbers on both panels; drop this line
     ax2.set_xlabel("Training steps (millions)")
     # headroom above the reference lines: without it they sit at ~97% of the panel
     # height and, with the top spine hidden, read as clipped
